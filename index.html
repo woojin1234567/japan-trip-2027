@@ -587,7 +587,7 @@ function expense(){
  return '<section class="fees"><div class="amounts">'+priceGroup('엔화 합계',sumY,'¥')+priceGroup('원화 합계',sumW,'₩')+'</div>'+
  '<h3>인당 예상 비용</h3>'+lines.map(([name,note,price])=>'<div class="sumrow"><span>'+name+'<small>'+note+'</small></span><b class="price">'+price+'</b></div>').join('')+
  '<p class="muted">JR 패스 적용 구간과 무료로 가정한 송영버스는 추가 운임이 없습니다. 1/23 숙박비, 공항과 시내 간 교통비, 환불 수수료는 제외했습니다.</p>'+
- '<h3>원화 환산</h3><div class="sumrow"><label for="fx">가정 환율</label><label>100엔 = <input id="fx" aria-label="100엔당 원화 환율" type="number" inputmode="decimal" min="0.01" step="0.01" value="930">원</label></div>'+
+ '<h3>원화 환산</h3><div class="sumrow"><label for="fx">가정 환율</label><label>100엔 = <input id="fx" aria-label="100엔당 원화 환율" type="number" inputmode="decimal" min="0.01" step="0.01" value="825">원</label></div>'+
  '<div id="converted" aria-live="polite"></div><p class="muted">4명이 똑같이 나눈 금액입니다. 합계는 반올림 전 금액으로 계산하고, 표시는 1엔 또는 1원 단위로 반올림했습니다.</p></section>'
 }
 function conversion(){
