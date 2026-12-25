@@ -201,6 +201,89 @@ main.barClosed{grid-template-rows:minmax(0,1fr) 0}
  .barClosed .credit{bottom:calc(59px + env(safe-area-inset-bottom,0px))}
  .barClosed #pop{max-height:calc(100% - 74px - env(safe-area-inset-bottom,0px))}
 }
+/* 모바일 지도와 일정 패널 */
+#sheetHandle{display:none}
+@media(max-width:760px){
+ body{--safe:env(safe-area-inset-bottom,0px);--bar:calc(60px + env(safe-area-inset-top,0px));-webkit-text-size-adjust:100%}
+ .top{padding-top:env(safe-area-inset-top,0px)}
+ .top .act{height:40px}
+ .actions .wallet{width:40px}
+ button,a{touch-action:manipulation}
+ main{--sheet:38vh;--sheet:38dvh;--footer:calc(58px + var(--safe));grid-template-rows:minmax(0,1fr) min(var(--sheet),max(32%,calc(100% - var(--footer) - 262px))) var(--footer)}
+ main.tall{--sheet:60vh;--sheet:60dvh}
+ .scene{display:none}
+ #sheetHandle{display:flex;align-items:center;justify-content:center;height:28px;width:100%;flex:none;touch-action:none;cursor:ns-resize;user-select:none;outline-offset:-4px}
+ #sheetHandle::before{content:"";background:#bccbdb;width:44px;height:5px;border-radius:5px}
+ #sheetHandle:active::before,#sheetHandle:focus-visible::before{background:var(--blue)}
+ #list{padding:0 10px 12px;overscroll-behavior:contain;scroll-padding-top:46px}
+ #list .dayheading{position:sticky;top:0;background:white;z-index:1;padding:0 8px 4px}
+ .dayheading .back{min-height:40px}
+ .routeGroup{margin:4px 0 6px}
+ .routeBtn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:9px 8px}
+ .routeName{gap:6px;overflow-wrap:anywhere}
+ .routeName .line{width:12px;flex-shrink:0}
+ .stayBtn .routeName{font-size:14px}
+ .stayBtn .routeName>span{min-width:0}
+ .stayLine{margin-top:6px;gap:6px}
+ .routePrice,.price,.amounts b{font-variant-numeric:tabular-nums}
+ .dateNav{gap:2px}
+ .dateNav button,#barToggle{height:44px;min-width:44px}
+ .dateNav button{min-width:54px}
+ .dateNav #currentDate{min-width:88px}
+ .layerbar{padding:2px;gap:0}
+ .tool{height:38px;font-size:12px}
+ .zoom,.zoom button{width:40px}
+ .zoom button{height:40px}
+ .pin::after{content:"";position:absolute;inset:-4px 0}
+ #map .legend{padding:7px 8px;gap:8px;bottom:17px}
+ .legend .line{width:12px}
+ .credit{font-size:8px}
+ .fees input{font-size:16px;height:42px}
+ .fees .sumrow{display:flex;flex-wrap:wrap;gap:6px}
+ .fees .sumrow>span{flex:1;min-width:120px;word-break:keep-all}
+ .fees .sumrow b{margin-left:auto}
+ .fees .amounts b{font-size:clamp(13px,3.7vw,18px)}
+ .fees .amounts>div{min-width:0;padding:12px 8px}
+ .timebtn{min-height:44px;display:grid;grid-template-columns:16px minmax(0,1fr);gap:2px 8px}
+ .timebtn .muted,.timebtn.stay .mark,.timebtn.stay .refund{grid-column:2;justify-self:start;text-align:left;margin:0}
+ .timebtn>span{overflow-wrap:anywhere;word-break:keep-all}
+ .time .split>button{min-height:40px}
+ .modalhead{padding:8px 10px 8px 18px}
+ .modalhead .close{width:40px;height:40px}
+ #modal,#detailSheet{width:100%;max-width:100%;max-height:88vh;max-height:88dvh;margin:auto 0 0;border-radius:20px 20px 0 0}
+ #detailSheet{overflow:hidden}
+ #detailSheet #pop{position:static;width:100%;max-height:88vh;max-height:88dvh;box-shadow:none;border-radius:0;padding:0 17px calc(16px + var(--safe))}
+ #detailSheet .pophead,#detailSheet .stayTop{position:sticky;top:0;background:white;padding:10px 0 5px;z-index:1;align-items:center}
+ #detailSheet .close{width:40px;height:40px}
+ #detailSheet .popgo,.openStay,.amenity{min-height:44px}
+ #content{padding-bottom:calc(24px + var(--safe))}
+}
+@media(max-width:365px){
+ .top{padding-left:8px;padding-right:8px}
+ .top .act.primary{padding:0 7px}
+ .brand{white-space:nowrap}
+ .dateNav button{min-width:46px}
+ .routeName,.stayBtn .routeName{font-size:13px}
+ .routePrice{font-size:11px}
+ .time .pass{gap:3px}
+ .time>.split{font-size:13px}
+}
+@media(min-width:540px) and (max-width:760px) and (max-height:520px){
+ main:not(.barClosed){grid-template-columns:min(43%,300px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--footer)}
+ main:not(.barClosed) #map{grid-area:1/2}
+ aside{grid-area:1/1/3/2;margin:0;border-radius:0;padding-top:6px}
+ #sheetHandle{display:none}
+ .mapFooter,main:not(.barClosed) #barToggle{grid-area:2/2}
+ .dateNav button{min-width:44px}
+ .dateNav #currentDate{min-width:70px}
+ #list .overviewDay{gap:6px}
+ .briefFlag{white-space:normal}
+ .routeBtn{display:flex}
+ .daily,.dayheading{flex-wrap:wrap}
+}
+@media(orientation:landscape){
+ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+}
 </style></head>
 <body>
 <header class="top"><div class="brand"><div class="symbol" data-i="train"></div><div>일본 종단 여행<small class="mobilemeta" style="display:none">2027. 1. 17 – 1. 25　·　4인</small></div></div><div class="flex meta"><span class="flex"><i data-i="cal"></i>2027. 1. 17 – 1. 25</span><span class="flex"><i data-i="users"></i>4인</span></div><div class="flex actions"><button class="act wallet" aria-label="여행 경비" id="cost"><i data-i="wallet"></i><span>여행 경비</span></button><button class="act primary" id="timeline"><span data-i="time"></span><span><i>전체 </i>타임라인</span></button></div></header>
@@ -237,6 +320,7 @@ main.barClosed{grid-template-rows:minmax(0,1fr) 0}
 <path d="M0 157q125 14 219-2 95-9 161-7v28H0" fill="#bfdcf0"/><path d="M0 158Q46 153 94 165Q249 143 380 161V176H0Z" fill="#eaf6ff"/><path d="M0 166Q103 178 268 165l112-13v24H0Z" fill="#fff"/>
 </svg>
 <div class="title"><div class="flex">나고야 <span data-i="arrow"></span> 삿포로</div><small>8박 9일</small></div></div>
+<button id="sheetHandle" type="button" aria-controls="list" aria-label="일정 목록 크게 보기" aria-pressed="false"></button>
 <div id="list" role="region" aria-label="날짜별 일정"></div></aside>
 <section id="map" aria-label="일본 종단 여행 지도">
 <svg id="plot" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="일본과 인천 이동 경로. 드래그하여 지도를 이동할 수 있습니다.">
@@ -260,6 +344,7 @@ main.barClosed{grid-template-rows:minmax(0,1fr) 0}
 </footer>
 <button type="button" id="barToggle" aria-controls="dateBar" aria-expanded="true" aria-label="하단 바 접기"><i data-i="right"></i><span id="barLabel">접기</span></button>
 </main>
+<dialog id="detailSheet" aria-label="여행 상세 정보"></dialog>
 <dialog id="modal" aria-labelledby="heading"><div class="modalhead"><h2 id="heading"></h2><button id="close" class="close" data-i="x" aria-label="닫기"></button></div><div id="content"></div></dialog>
 <script>
 'use strict';
@@ -389,16 +474,49 @@ function syncBar(){
  button.title='하단 '+name+' 바 '+(barClosed?'열기':'접기');
  button.setAttribute('aria-label',button.title);
  $('barLabel').textContent=barClosed?name+' 열기':'접기';
- barSpace=barClosed?40+(parseFloat(window.getComputedStyle?.(button).marginBottom)||10):0;
+ barSpace=barClosed?(mobile?44:40)+(parseFloat(window.getComputedStyle?.(button).marginBottom)||10):0;
 }
 $('barToggle').onclick=()=>{
- const oldScale=scale,manual=scale!==zoomBase,oldX=cx,oldY=cy;
  barClosed=!barClosed;
  syncBar();
+ resizeMap();
+};
+function resizeMap(){
+ const oldScale=scale,manual=scale!==zoomBase,oldX=cx,oldY=cy;
  fit();
  if(manual){cx=oldX;cy=oldY;scale=oldScale;renderMap()}
  if(!$('pop').hidden)placePopup();
+}
+const handle=$('sheetHandle');
+let tall=false,swipe=null;
+function sizeSheet(expand){
+ tall=expand;
+ $('trip').classList.toggle('tall',tall);
+ handle.setAttribute('aria-pressed',String(tall));
+ handle.setAttribute('aria-label',tall?'일정 목록 줄이기':'일정 목록 크게 보기');
+ resizeMap();
+}
+handle.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ handle.setPointerCapture(e.pointerId);
+ swipe={id:e.pointerId,y:e.clientY};
 };
+handle.onpointermove=e=>{
+ if(e.pointerId!==swipe?.id)return;
+ const offset=clamp((e.clientY-swipe.y)*.32,-12,12);
+ handle.style.transform='translateY('+offset+'px)';
+};
+handle.onpointercancel=()=>{swipe=null;handle.style.transform=''};
+handle.onpointerup=e=>{
+ if(e.pointerId!==swipe?.id)return;
+ const dy=e.clientY-swipe.y;
+ handle.onpointercancel();
+ if(dy>85||(!tall&&dy>24))$('barToggle').onclick();
+ else if(Math.abs(dy)>24)sizeSheet(dy<0);
+ else sizeSheet(!tall);
+};
+handle.onclick=e=>{if(e.detail===0)sizeSheet(!tall)};
+
 const disp=([x,y])=>[(x-cx)*scale+W/2,(y-cy)*scale+H/2];
 const active=()=>leg<0?ids(day):[leg];
 const nightIds=()=>leg>=0?[1,2,3,4,5,7,8].filter(d=>legs[leg].slice(1,3).includes(hotels[d][0])):day?day===9?[]:[stayId(day)]:[1,2,3,4,5,7,8];
@@ -432,11 +550,12 @@ function markerData(){
  return list.filter(o=>inside(o.pt,3))
 }
 function positionPins(list,w,h,compact){
- const blocked=[[0,0,compact?192:242,compact?49:78],[w-(compact?50:73),0,w,compact?126:161],[0,h-(compact?54:78),compact?225:318,h],[w-50,h-83,w,h]];
+ const blocked=[[0,0,compact?192:242,compact?56:78],[w-(compact?50:73),0,w,compact?136:161],[0,h-(compact?54:78),compact?225:318,h],[w-50,h-83,w,h]];
  if(barClosed){
   blocked.push([w/2-66,h-barSpace-5,w/2+66,h]);
   if(compact)blocked.push([0,h-barSpace-48,w,h-barSpace]);
  }
+ const controls=blocked.length;
  let pins=list.map(o=>[o.pt[0]-5,o.pt[1]-5,o.pt[0]+5,o.pt[1]+5]);
  const east=k=>['tk','sf','hell','se','sp','cts','sh','icn','ha'].includes(k);
  for(let o of list){
@@ -449,10 +568,20 @@ function positionPins(list,w,h,compact){
    let dy=optimum+(t%2?1:-1)*Math.ceil(t/2)*7;
    let left=clamp(x+(a<0?-gap-bw:gap),6,w-bw-6),top=clamp(y+dy-bh/2,6,h-bh-8);
    let box=[left,top,left+bw,top+bh],ax=clamp(x,left+2,left+bw-2),ay=clamp(y,top+5,top+bh-5);
-   let loss=Math.hypot(x-ax,y-ay)+Math.abs(top+bh/2-y-optimum)*.7+(a===side?0:17)+blocked.filter(b=>overlap(b,box,4)).length*8000+pins.filter(p=>overlap(p,box,2)).length*2200;
+   let loss=Math.hypot(x-ax,y-ay)+Math.abs(top+bh/2-y-optimum)*.7+(a===side?0:17)+blocked.reduce((cost,b,i)=>cost+(overlap(b,box,4)?(i<controls?8000:20000):0),0)+pins.filter(p=>overlap(p,box,2)).length*2200;
    if(loss<rank){rank=loss;best={box,ax,ay,bw,bh}}
   }
-  if(rank>=8000&& !hotel && list.length>6){o.skip=true;continue}
+  if(rank>=8000&&compact&&hotel){
+   // 낮은 화면에서는 남는 공간을 찾아 숙소 이름끼리 겹치지 않게 한다.
+   for(let l=6;l+bw<=w-6;l+=5)for(let t=6;t+bh<=h-6;t+=5){
+    const box=[l,t,l+bw,t+bh];
+    if(blocked.some(b=>overlap(b,box,2)))continue;
+    const ax=clamp(x,l+2,l+bw-2),ay=clamp(y,t+5,t+bh-5);
+    const loss=Math.hypot(x-ax,y-ay)+(pins.some(p=>overlap(p,box,1))?2200:0);
+    if(loss<rank){rank=loss;best={box,ax,ay,bw,bh}}
+   }
+  }
+  if(rank>=8000&&!hotel&&list.length>6){o.skip=true;continue}
   Object.assign(o,best);blocked.push(best.box)
  }
  return blocked.concat(pins)
@@ -512,7 +641,12 @@ function renderMap(){
  $('places').innerHTML=bg;$('paths').innerHTML='<g fill="none" stroke-linecap="round" stroke-linejoin="round">'+under+paths+hits+'</g>';
  $('links').innerHTML=links;$('marks').innerHTML=pins;
 }
-function hidePop(){$('pop').hidden=true;focusStay=0;document.querySelectorAll('.pin.hot:not(.station)').forEach(b=>b.classList.remove('hot'))}
+const detailSheet=$('detailSheet');
+detailSheet.addEventListener('click',e=>{if(e.target===detailSheet)hidePop()});
+detailSheet.addEventListener('cancel',e=>{e.preventDefault();hidePop()});
+function hidePop(){
+ if(detailSheet.open)detailSheet.close();
+ $('pop').hidden=true;focusStay=0;document.querySelectorAll('.pin.hot:not(.station)').forEach(b=>b.classList.remove('hot'))}
 let popupAnchor;
 function popup(title,kicker,content,point){
  const el=$('pop'),isHotel=kicker===null;
@@ -526,9 +660,16 @@ function popup(title,kicker,content,point){
  placePopup()
 }
 function placePopup(){
- const el=$('pop'),[x,y]=popupAnchor?disp(popupAnchor):[W/2,H/2],w=el.offsetWidth,h=el.offsetHeight;
+ const el=$('pop');
+ if(window.innerWidth<=760){
+  if(el.parentNode!==detailSheet)detailSheet.append(el);
+  if(!detailSheet.open)detailSheet.showModal();
+  return;
+ }
+ if(el.parentNode!==$('map'))$('map').append(el);
+ const [x,y]=popupAnchor?disp(popupAnchor):[W/2,H/2],w=el.offsetWidth,h=el.offsetHeight;
  let l=x<W/2?x+40:x-w-40;
- el.style.left=clamp(l,12,W-w-12)+'px';el.style.top=clamp(y-h/2,12,H-h-(barClosed?barSpace+10:window.innerWidth<=760?23:12))+'px';
+ el.style.left=clamp(l,12,W-w-12)+'px';el.style.top=clamp(y-h/2,12,H-h-(barClosed?barSpace+10:12))+'px';
 }
 const costbox=(p,s)=>'<div class="moneybox"><b>'+p+'</b><small>'+s+'</small></div>';
 const jumpBtn=d=>'<button class="act popgo" data-day="'+d+'">'+date(d)+' 일정 보기'+ic('right')+'</button>';
@@ -719,7 +860,7 @@ document.addEventListener('click',e=>{
 function keyDates(e){
  if($('modal').open||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.isComposing)return;
  if(e.target?.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName))return;
- if(e.key==='Escape'){if(!$('pop').hidden)hidePop();else choose(0);return}
+ if(e.key==='Escape'){e.preventDefault();if(!$('pop').hidden)hidePop();else choose(0);return}
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
   e.preventDefault();
   stepDay(e.key==='ArrowRight'?1:-1);
@@ -747,7 +888,12 @@ $('plot').onpointermove=e=>{
 };
 function drop(e){tracking.delete(e.pointerId);if(tracking.size)basePoint=mid()}
 window.addEventListener('pointerup',drop);window.addEventListener('pointercancel',drop);
-window.addEventListener('resize',()=>{syncBar();hidePop();fit()});
+let lastWidth=window.innerWidth;
+window.addEventListener('resize',()=>{
+ if((lastWidth<=760)!==(window.innerWidth<=760))hidePop();
+ lastWidth=window.innerWidth;
+ syncBar();resizeMap()
+});
 syncBar();
 choose(0);
 
