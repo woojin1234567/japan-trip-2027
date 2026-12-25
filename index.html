@@ -257,18 +257,20 @@ const cities=['','나고야','도쿄','긴잔온천','센다이','하코다테',
 const date=d=>'1.'+(16+d)+' ('+'일월화수목금토일월'[d-1]+')';
 const days=Array.from({length:9},(_,i)=>i+1);
 const dayno=d=>'DAY '+d;
-const stayStatus=['','예약 완료','예약 완료','예약 완료','결제 완료','결제 완료','연박','미결정','예약 완료','항공 확정'];
+const stayStatus=['','예약 완료','예약 완료','예약 완료','결제 완료','결제 완료','연박','숙박 확정','예약 완료','항공 확정'];
 const num=x=>Math.round(x).toLocaleString('ko-KR');
 // 원본 예약 금액은 4인 합계로 보관하고, 화면에 표시할 때만 나눈다.
-const party=4,passTotal=50000*party,airTotal=1268720,cancelTotal=24000;
+const party=4,passTotal=50000*party,outboundTotal=1138800,airTotal=1268720,cancelTotal=24000;
 const per=(v,c='¥')=>'인당 '+(c==='¥'?'JPY':'KRW')+' '+num(v/party);
 const badge=(t,mode='')=>'<span class="mark '+mode+'"><i class="dot"></i>'+t+'</span>';
 const pass=d=>'<span class="pass">'+ic('pass')+(d===1?'JR 패스 사용 전':d===9?'JR 패스 만료':'JR 패스 '+(d-1)+' / 7일'+(d===8?' · 마지막 날':''))+'</span>';
 const stops={
- ngo:[136.805,34.858,'주부 센트레아'],ng:[136.8815,35.1709,'나고야'],sz:[138.389,34.972,'시즈오카'],tk:[139.767,35.681,'도쿄'],
+ ngo:[136.805,34.858,'주부 센트레아'],ng:[136.8815,35.1709,'나고야'],sf:[138.66340,35.14207,'신후지역'],bridge:[138.67603,35.15142,'꿈의 대교'],tk:[139.767,35.681,'도쿄'],
  oi:[140.37536,38.59582,'오이시다'],gi:[140.52984,38.57106,'긴잔온천'],
  fk:[140.4603,37.7541,'후쿠시마'],se:[140.882,38.260,'센다이'],
- sh:[140.648,41.905,'신하코다테호쿠토'],ha:[140.727,41.774,'하코다테'],mu:[140.976,42.319,'무로란'],sp:[141.351,43.068,'삿포로'],cts:[141.692,42.787,'신치토세'],icn:[126.451,37.45,'인천공항']
+ sh:[140.648,41.905,'신하코다테호쿠토'],ha:[140.727,41.774,'하코다테'],mu:[141.02543,42.34883,'히가시무로란'],
+ dorm:[141.02129,42.35276,'도미 인'],game:[141.01448,42.35354,'빅뱅 오락실'],
+ nb:[141.18113,42.45229,'노보리베쓰역'],hell:[141.14866,42.49758,'지옥계곡'],sp:[141.351,43.068,'삿포로'],cts:[141.692,42.787,'신치토세'],icn:[126.451,37.45,'인천공항']
 };
 const hotels={
  1:['ng','Nagoya Tokyu Hotel','나고야 도큐 호텔',30848,'¥','1월 14일 결제 예정',136.91361,35.16852],
@@ -276,50 +278,74 @@ const hotels={
  3:['gi','고잔카쿠','古山閣 · 긴잔온천',119400,'¥','현장 현금 결제',140.52984,38.571064,'온천 · 석식 및 조식 포함','15~16시까지 도착 목표 · 왕복 송영버스 예약 필요'],
  4:['se','슈퍼 호텔 센다이 히로세도리','スーパーホテル仙台・広瀬通り',183107,'₩','결제 완료',140.87552,38.26195,'온천'],
  5:['ha','라젠트 스테이 하코다테 에키마에','La’gent Stay Hakodate Ekimae',473338,'₩','결제 완료',140.72732,41.77459,'온천 · 1월 22일 연박'],
- 7:['mu','무로란 숙소 미결정','宿 · 미결정',null,'¥','숙박 장소 및 비용 미결정',140.976,42.319,'무로란역을 기준으로 임시 표시합니다.'],
+ 7:['mu','도미 인 히가시 무로란','ドーミーイン東室蘭',218230,'₩','숙박 확정',...stops.dorm.slice(0,2),'온천'],
  8:['sp','Alpha Square Minami 5-jo Higashi','알파 스퀘어 미나미 5조 히가시',23267,'¥','1월 8일 결제 예정',141.36021,43.05597]
 };
 const stayId=d=>d===6?5:d;
-const stayTags=d=>badge(stayStatus[d],d===7?'wait':'')+(d===5?'<span class="refund">환불 불가</span>':'');
+const stayTags=d=>badge(stayStatus[d])+(d===5?'<span class="refund">환불 불가</span>':'');
+// 날짜, 출발, 도착, 구분, 교통편, 시간, 상세 안내
 const legs=[
- [1,'ngo','ng','other','나고야 시내 이동','공항 도착 약 11:00 · 시각 미정','교통편과 운임은 정하지 않았습니다. 지도에는 직선으로만 표시합니다.'],
- [2,'ng','sz','rail','도카이도 신칸센','히카리 또는 고다마','시즈오카에 정차하는 열차를 이용합니다.'],
- [2,'sz','tk','rail','도카이도 신칸센','히카리 또는 고다마','시즈오카 체류 시간과 도쿄 도착 시각은 미결정입니다.'],
+ [1,'icn','ngo','flight','출국 항공편 · ICN → NGO','08:00 → 09:55','인천공항 출발 · 나고야 주부 센트레아 도착'],
+ [1,'ngo','ng','other','나고야 시내 이동','09:55 공항 도착 후 이동','전철 이용 예정 · 공항에서 시내까지는 직선으로 표시합니다.'],
+ [2,'ng','sf','rail','도카이도 신칸센 고다마','822호 12:38 → 14:07','신후지역에서 내려 후지시를 둘러봅니다.'],
+ [2,'sf','bridge','visit','후지시 관광','꿈의 대교 및 주변 관광','관광 후 신후지역으로 돌아와 도쿄행 열차를 탑니다.'],
+ [2,'sf','tk','rail','도카이도 신칸센 고다마','832호 16:41 → 17:48','신후지역에서 도쿄까지 이동합니다.'],
  [3,'tk','oi','rail','야마가타 신칸센 쓰바사','131호 09:24 → 12:16 / 133호 10:00 → 13:16','13:30 송영버스까지 각각 74분, 14분 여유가 있습니다.'],
- [3,'oi','gi','other','고잔카쿠 송영버스','오이시다역 출발 13:30 또는 15:30','1월 16일까지 왕복 4인 예약 필요 · 15~16시까지 긴잔온천 도착 목표'],
- [4,'gi','oi','other','고잔카쿠 송영버스','고잔카쿠 출발 09:40','귀환편은 하루 한 번입니다. 1월 16일까지 왕복 예약이 필요합니다.'],
+ [3,'oi','gi','shuttle','고잔카쿠 송영버스','오이시다역 출발 13:30 또는 15:30','1월 16일까지 왕복 4인 예약 필요 · 15~16시까지 긴잔온천 도착 목표'],
+ [4,'gi','oi','shuttle','고잔카쿠 송영버스','고잔카쿠 출발 09:40','귀환편은 하루 한 번입니다. 1월 16일까지 왕복 예약이 필요합니다.'],
  [4,'oi','fk','rail','야마가타 신칸센 쓰바사','140호 11:27 → 13:14','후쿠시마역에서 센다이행 야마비코 137호로 갈아탑니다.'],
  [4,'fk','se','rail','도호쿠 신칸센 야마비코','137호 13:37 → 14:04','쓰바사 140호로 13:14에 도착하면 후쿠시마역에서 환승할 시간은 23분입니다.'],
  [5,'se','sh','rail','도호쿠·홋카이도 신칸센','하야부사 11호 11:07 → 13:33','세이칸 터널을 지나 신하코다테호쿠토역에서 환승합니다.'],
  [5,'sh','ha','rail','쾌속 하코다테 라이너','13:49 → 14:05','하야부사 11호 이용 시 환승 여유는 16분입니다.'],
- [7,'ha','mu','gray','특급 호쿠토 · JR 보통열차','호쿠토 7호 10:05 → 12:28 히가시무로란','무로란 숙박을 가정했습니다. 무로란역으로 이동할 때는 히가시무로란에서 환승합니다.'],
- [8,'mu','sp','gray','특급 스즈란','무로란 숙박 시 이용 예정','1월 23일 숙박지가 정해지면 출발역을 확정합니다.'],
+ [7,'ha','mu','rail','특급 호쿠토','7호 10:05 → 12:28','히가시무로란역에서 내려 도미 인까지 도보 약 7분입니다.'],
+ [7,'dorm','game','visit','빅뱅 오락실 · MEGAGET 무로란','밤 · 숙소에서 도보 이동','현재 매장 이름은 MEGAGET 무로란입니다. 마이마이, 츄니즘, 온게키, 사운드 볼텍스 등을 즐길 수 있습니다.'],
+ [8,'mu','nb','rail','특급 호쿠토','3호 10:03 → 10:15','체크아웃 후 히가시무로란역에서 노보리베쓰역으로 이동합니다.'],
+ [8,'nb','hell','visit','노보리베쓰 온천마을 · 도난버스 및 도보','지옥계곡 관광 후 역으로 복귀','온천 터미널에서 지옥계곡까지 도보 약 10분입니다. 버스는 편도 인당 JPY 450입니다.'],
+ [8,'nb','sp','rail','특급 호쿠토','13호 16:10 → 17:30','노보리베쓰역에서 삿포로행 열차를 탑니다.'],
  [9,'sp','cts','other','신치토세공항 이동','이동 시간 미결정','교통편과 운임은 정하지 않았습니다. 지도에는 직선으로만 표시합니다.'],
- [9,'cts','icn','other','트리니티항공 · CTS → ICN','18:20 → 21:40','환불 수수료 '+per(cancelTotal)]
+ [9,'cts','icn','flight','트리니티항공 · CTS → ICN','18:20 → 21:40','환불 수수료 '+per(cancelTotal)]
 ];
 const ids=d=>legs.map((l,i)=>i).filter(i=>!d||legs[i][0]===d);
 const label=k=>stops[k][2];
-const legName=i=>label(legs[i][1])+' → '+label(legs[i][2]);
+const visitInfo={
+ bridge:{place:'富士山夢の大橋 静岡県富士市',price:'현지 이동',caption:'교통수단과 운임은 별도'},
+ game:{place:'MEGAGET室蘭 北海道室蘭市中島本町2丁目8-1',price:'밤 · 도보',caption:'게임 이용료 별도'},
+ hell:{place:'登別地獄谷 北海道登別市',price:'인당 JPY 900',caption:'버스 왕복 예상 · 고정 경비 외'}
+};
+const visit=i=>visitInfo[legs[i][2]];
+const legName=i=>{
+ const [,a,b]=legs[i];
+ if(b==='game')return '빅뱅 오락실';
+ return label(a)+(visit(i)?' ↔ ':' → ')+label(b)
+};
 const color={rail:'#2075eb',other:'#f38129',gray:'#8091a0'};
-const byRail=i=>legs[i][3]!=='other',bus=i=>i===4||i===5,gray=i=>legs[i][3]==='gray';
-const charge=i=>byRail(i)?per(0):bus(i)?per(0)+' 예상':i===13?per(airTotal,'₩'):'미결정';
-const rule=i=>'<i class="line '+(gray(i)?'dotted':'')+'" style="--c:'+color[legs[i][3]]+'"></i>';
-const legTags=i=>i===13?badge('항공편 확정'):bus(i)?badge('예약 필요','wait'):gray(i)?badge('경로 미결정','wait')+badge('무로란 가정','maybe'):byRail(i)?badge('경로 확정')+badge('시간 미결정','wait'):badge('교통편 미결정','wait');
+const kind=i=>legs[i][3],byRail=i=>kind(i)==='rail',bus=i=>kind(i)==='shuttle',flight=i=>kind(i)==='flight',gray=i=>kind(i)==='gray';
+const legColor=i=>color[kind(i)]||color.other;
+const charge=i=>byRail(i)?per(0):bus(i)?per(0)+' 예상':flight(i)?per(legs[i][0]===1?outboundTotal:airTotal,'₩'):visit(i)?.price||'별도';
+const rule=i=>'<i class="line '+(gray(i)?'dotted':'')+'" style="--c:'+legColor(i)+'"></i>';
+const legTags=i=>flight(i)?badge('항공편 확정'):bus(i)?badge('예약 필요','wait'):byRail(i)?badge('경로 확정')+badge('열차 후보','maybe'):visit(i)?badge('방문 예정'):badge('교통편 미결정','wait');
 const yen=Object.values(hotels).reduce((s,h)=>s+(h[4]==='¥'?h[3]:0),0),won=Object.values(hotels).reduce((s,h)=>s+(h[4]==='₩'?h[3]:0),0);
-const sumY=yen+passTotal,sumW=won+airTotal;
+const sumY=yen+passTotal,sumW=won+outboundTotal+airTotal;
 // 경위도 순서. 도시 간 이동을 주요 철도역 위치에 맞춰 단순화했다.
-const tr1=[[136.93,35.13],[137.01,35.02],[137.061,34.969],[137.23,34.88],[137.38,34.763],[137.55,34.689],[137.73,34.703],[138.015,34.77],[138.14,34.824],[138.25,34.878]],
-tr2=[[138.48,35.014],[138.53,35.086],[138.66,35.143],[138.91,35.126],[139.03,35.13],[139.08,35.104],[139.155,35.256],[139.31,35.345],[139.50,35.48],[139.617,35.508],[139.738,35.629]],
+const tr1=[[136.93,35.13],[137.01,35.02],[137.061,34.969],[137.23,34.88],[137.38,34.763],[137.55,34.689],[137.73,34.703],[138.015,34.77],[138.14,34.824],[138.25,34.878],[138.389,34.972],[138.48,35.014],[138.53,35.086]],
+tr2=[[138.91,35.126],[139.03,35.13],[139.08,35.104],[139.155,35.256],[139.31,35.345],[139.50,35.48],[139.617,35.508],[139.738,35.629]],
 north=[[139.777,35.714],[139.731,35.807],[139.623,35.906],[139.65,36.03],[139.8,36.31],[139.899,36.559],[139.98,36.82],[140.021,36.93],[140.194,37.123],[140.388,37.399],[140.45,37.59],stops.fk],
 mountain=[[140.395,37.817],[140.261,37.808],[140.205,37.869],[140.128,37.91],[140.145,38.048],[140.20,38.092],[140.278,38.152],[140.327,38.249],[140.37,38.36],[140.39,38.43],[140.38,38.48]],
 hoku=[[140.84,38.567],[141.04,38.776],[141.139,38.926],[141.139,39.29],[141.17,39.4],[141.136,39.702],[141.217,39.97],[141.286,40.26],[141.432,40.51],[141.203,40.72],[140.99,40.771],[140.694,40.828],[140.49,40.95],[140.51,41.145],[140.401,41.2],[140.348,41.265],[140.265,41.52],[140.435,41.678],[140.56,41.797]],
-mur=[[140.728,41.803],[140.65,41.90],[140.67,41.98],[140.6,42.108],[140.494,42.15],[140.277,42.254],[140.263,42.42],[140.377,42.514],[140.61,42.585],[140.76,42.55],[140.862,42.471],[140.95,42.43],[141.025,42.348]],
-sap=[[141.108,42.417],[141.183,42.453],[141.356,42.555],[141.597,42.64],[141.73,42.672],[141.675,42.808],[141.65,42.86],[141.56,42.979],[141.473,43.038],[141.411,43.054]];
-const middle=[[],tr1,tr2,[...north,...mountain],[],[],[...mountain].reverse(),[[140.51,37.814],[140.624,38.003],[140.759,38.124],[140.84,38.21]],hoku,[[140.69,41.865],[140.733,41.804]],[...mur],[mur.at(-1),...sap],[],[]];
+mur=[[140.728,41.803],[140.65,41.90],[140.67,41.98],[140.6,42.108],[140.494,42.15],[140.277,42.254],[140.263,42.42],[140.377,42.514],[140.61,42.585],[140.76,42.55],[140.862,42.471],[140.95,42.43]],
+sap=[[141.356,42.555],[141.597,42.64],[141.73,42.672],[141.675,42.808],[141.65,42.86],[141.56,42.979],[141.473,43.038],[141.411,43.054]];
+const middle={
+ ng_sf:tr1,sf_tk:tr2,tk_oi:[...north,...mountain],oi_fk:[...mountain].reverse(),
+ fk_se:[[140.51,37.814],[140.624,38.003],[140.759,38.124],[140.84,38.21]],
+ se_sh:hoku,sh_ha:[[140.69,41.865],[140.733,41.804]],ha_mu:mur,
+ mu_nb:[[141.108,42.417]],nb_hell:[[141.161,42.469],[141.143,42.492]],nb_sp:sap
+};
 const xy=([x,y])=>[(x-135)*100,(40-y)*129];
-const route=legs.map(([,a,b],i)=>[stops[a],...middle[i],stops[b]].map(xy));
-const start=route[13][0],end=route[13][1];
-route[13]=Array.from({length:81},(_,j)=>{let t=j/80;return [start[0]+(end[0]-start[0])*t,start[1]+(end[1]-start[1])*t-900*t*(1-t)]});
+const route=legs.map(([,a,b],i)=>{
+ if(!flight(i))return [stops[a],...(middle[a+'_'+b]||[]),stops[b]].map(xy);
+ const start=xy(stops[a]),end=xy(stops[b]);
+ return Array.from({length:81},(_,j)=>{const t=j/80;return [start[0]+(end[0]-start[0])*t,start[1]+(end[1]-start[1])*t-900*t*(1-t)]});
+});
 let day=0,leg=-1,tab='day',showStay=true,showLine=true,focusStay=0;
 let W,H,scale,cx,cy,small,zoomBase;
 const disp=([x,y])=>[(x-cx)*scale+W/2,(y-cy)*scale+H/2];
@@ -331,37 +357,38 @@ function fit(){
  const p=[...active().flatMap(i=>route[i]),...nightIds().map(nightCoord)];
  let xs=p.map(v=>v[0]),ys=p.map(v=>v[1]),a=Math.min(...xs),b=Math.min(...ys),w=Math.max(...xs)-a,h=Math.max(...ys)-b;
  const px=small?43:99,pt=small?70:96,pb=small?72:99;
- scale=zoomBase=Math.max(.055,Math.min((W-2*px)/Math.max(w,80),(H-pt-pb)/Math.max(h,88),3.3));
+ const local=leg>=0&&visit(leg);
+ scale=zoomBase=Math.max(.055,Math.min((W-2*px)/Math.max(w,local?3:80),(H-pt-pb)/Math.max(h,local?3:88),local?110:3.3));
  cx=a+w/2;cy=b+h/2+(pb-pt)/2/scale;
  if((!day||day===9)&&leg<0)cx+=Math.min(small?17:60,(W-w*scale)/2-(small?18:42))/scale;
  renderMap()
 }
 const regions=[
-[127.7,36.2,'대한민국',1],[129.02,35.16,'부산'],[127.35,37.95,'서울'],[130.4,33.59,'후쿠오카'],[132.45,34.4,'히로시마'],[135.5,34.66,'오사카'],[135.74,35.02,'교토'],[136.65,36.56,'가나자와'],[137.97,36.23,'마쓰모토'],[138.86,37.88,'니가타'],[140.1,39.72,'아키타'],[140.75,40.82,'아오모리'],[141.15,39.7,'모리오카'],[142.37,43.77,'아사히카와'],[143.17,43.54,'홋카이도',1],[134.3,33.8,'시코쿠',1],[130.8,32.6,'규슈',1],[138.02,35.87,'혼슈',1],[133.55,38.5,'동해',2],[145.2,36.6,'태평양',2],[141.14,42.9,'오타루'],[144.38,42.98,'구시로'],[141.15,42.5,'노보리베쓰'],[140.64,42.56,'도야'],[140.33,38.25,'야마가타'],[139.63,35.46,'요코하마'],[137.74,34.71,'하마마쓰'],[137.38,34.77,'도요하시'],[139.9,36.56,'우쓰노미야'],[140.38,37.4,'고리야마'],[140.72,41.81,'고료카쿠'],[140.66,41.99,'오누마'],[140.35,38.76,'신조'],[140.41,38.61,'오바나자와'],[141.65,42.83,'치토세'],[136.98,35.04,'오부'],[136.63,34.97,'욧카이치'],[137.16,34.86,'니시오'],[137.04,34.73,'미카와만',2],[140.98,41.74,'시리키시나이'],[139.17,37.43,'쓰가와']];
+[127.7,36.2,'대한민국',1],[129.02,35.16,'부산'],[127.35,37.95,'서울'],[130.4,33.59,'후쿠오카'],[132.45,34.4,'히로시마'],[135.5,34.66,'오사카'],[135.74,35.02,'교토'],[136.65,36.56,'가나자와'],[137.97,36.23,'마쓰모토'],[138.86,37.88,'니가타'],[140.1,39.72,'아키타'],[140.75,40.82,'아오모리'],[141.15,39.7,'모리오카'],[142.37,43.77,'아사히카와'],[143.17,43.54,'홋카이도',1],[134.3,33.8,'시코쿠',1],[130.8,32.6,'규슈',1],[138.02,35.87,'혼슈',1],[133.55,38.5,'동해',2],[145.2,36.6,'태평양',2],[141.14,42.9,'오타루'],[144.38,42.98,'구시로'],[140.64,42.56,'도야'],[140.33,38.25,'야마가타'],[139.63,35.46,'요코하마'],[137.74,34.71,'하마마쓰'],[137.38,34.77,'도요하시'],[139.9,36.56,'우쓰노미야'],[140.38,37.4,'고리야마'],[140.72,41.81,'고료카쿠'],[140.66,41.99,'오누마'],[140.35,38.76,'신조'],[140.41,38.61,'오바나자와'],[141.65,42.83,'치토세'],[136.98,35.04,'오부'],[136.63,34.97,'욧카이치'],[137.16,34.86,'니시오'],[137.04,34.73,'미카와만',2],[140.98,41.74,'시리키시나이'],[139.17,37.43,'쓰가와']];
 const peaks=[[136.76,36.19],[137.62,36.55],[137.82,35.7],[138.73,35.36],[138.61,36.64],[139.31,37.10],[139.86,37.68],[140.10,38.55],[140.7,39.3],[140.87,40.05],[141.51,40.1],[142.85,43.65],[142.72,42.98],[140.78,42.81],[144.02,43.59],[133.6,33.78],[134.68,35.35],[131.2,33.08],[127.83,37.51],[128.29,36.77]];
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
 const overlap=(a,b,m=3)=>a[0]<b[2]+m&&a[2]>b[0]-m&&a[1]<b[3]+m&&a[3]>b[1]-m;
 const inside=([x,y],m=5)=>x>-m&&x<W+m&&y>-m&&y<H+m;
 function markerData(){
  const list=[],dup=new Set();
- if(showStay)for(let d of nightIds()){list.push({d,k:hotels[d][0],pt:disp(nightCoord(d)),name:cities[d]+(d===7?' (가정)':'')});dup.add(hotels[d][0])}
+ if(showStay)for(let d of nightIds()){list.push({d,k:hotels[d][0],pt:disp(nightCoord(d)),name:cities[d]});dup.add(hotels[d][0])}
  if(showLine)for(let i of active())for(let k of legs[i].slice(1,3)){
-  if(dup.has(k))continue;
+  if(dup.has(k)||(!day&&leg<0&&visitInfo[k])||(k==='dorm'&&leg<0&&showStay))continue;
   dup.add(k);if(!day&&leg<0&&['oi','sh'].includes(k)&&scale<1.2&&showStay)continue;
-  if(!day&&leg<0&&small&&scale<.34&&['cts','ngo','sz'].includes(k)&&showStay)continue;
-  list.push({k,i,name:label(k)+(k==='mu'?' (가정)':''),pt:disp(xy(stops[k]))})
+  if(!day&&leg<0&&small&&scale<.34&&['cts','ngo','sf','nb'].includes(k)&&showStay)continue;
+  list.push({k,i,name:label(k),pt:disp(xy(stops[k]))})
  }
  return list.filter(o=>inside(o.pt,3))
 }
 function positionPins(list,w,h,compact){
  const blocked=[[0,0,compact?192:242,compact?49:78],[w-(compact?50:73),0,w,compact?126:161],[0,h-(compact?54:78),compact?225:318,h],[w-50,h-83,w,h]];
  let pins=list.map(o=>[o.pt[0]-5,o.pt[1]-5,o.pt[0]+5,o.pt[1]+5]);
- const east=k=>['tk','sz','se','sp','cts','sh','icn','ha'].includes(k);
+ const east=k=>['tk','sf','hell','se','sp','cts','sh','icn','ha'].includes(k);
  for(let o of list){
   let [x,y]=o.pt,hotel=!!o.d,side=east(o.k)?1:-1;
   let bh=compact?(hotel?25:23):hotel?32:27,bw=Math.ceil(o.name.length*(compact?(hotel?11:10):hotel?14:12)+(compact?34:hotel?47:40));
   let rank=Infinity,best;
-  const offsets={fk:14,sp:-23,ha:12,mu:5,cts:13,ngo:18,sz:20,icn:3,gi:-13,se:8,oi:-8,sh:-15,ng:-15};
+  const offsets={fk:14,sp:-23,ha:12,mu:5,cts:13,ngo:18,sf:20,bridge:-24,game:30,hell:-23,nb:20,icn:3,gi:-13,se:8,oi:-8,sh:-15,ng:-15};
   let optimum=(offsets[o.k]||0)*(compact?.77:1);
   for(let a of [side,-side])for(let gap of [compact?10:16,32,57,82])for(let t=0;t<33;t++){
    let dy=optimum+(t%2?1:-1)*Math.ceil(t/2)*7;
@@ -385,7 +412,7 @@ function renderMap(){
   if(o.skip)continue;
   let [l,t]=o.box;
   links+='<path d="M'+x+' '+y+'L'+o.ax+' '+o.ay+'" stroke="#637f99" stroke-width="1.15"/><circle cx="'+x+'" cy="'+y+'" r="4.7" fill="#16395e" stroke="white" stroke-width="2"/>';
-  pins+='<button class="pin '+(o.d?'':'station ')+(o.k==='mu'?' tent':'')+((o.d&&focusStay===o.d||o.i!==undefined&&o.i===leg)?' hot':'')+'" style="left:'+l+'px;top:'+t+'px;width:'+o.bw+'px" '+(o.d?'data-hotel="'+o.d+'"':'data-stop="'+o.k+'"')+' aria-label="'+o.name+(o.d?' 숙소':' 이동 정보')+'"><span>'+ic(o.d?'bed':'train')+'</span>'+o.name+'</button>'
+  pins+='<button class="pin '+(o.d?'':'station ')+((o.d&&focusStay===o.d||o.i!==undefined&&o.i===leg)?' hot':'')+'" style="left:'+l+'px;top:'+t+'px;width:'+o.bw+'px" '+(o.d?'data-hotel="'+o.d+'"':'data-stop="'+o.k+'"')+' aria-label="'+o.name+(o.d?' 숙소':' 이동 정보')+'"><span>'+ic(o.d||o.k==='dorm'?'bed':visitInfo[o.k]?'pin':'train')+'</span>'+o.name+'</button>'
  }
  if(showLine){
   for(let i of active()){
@@ -415,15 +442,15 @@ function renderMap(){
   let [x,y]=disp(xy(p));if(inside([x,y])&&!block.some(b=>overlap(b,[x-8,y-5,x+8,y+5],4)))bg+='<use href="#peak" transform="translate('+x+' '+y+') scale('+(compact?.62:.87)+')" opacity=".64"/>'
  }
  if(showLine)for(let i of active()){
-  let ps=pathOf(i),c=color[legs[i][3]],p='M'+ps.map(([x,y])=>x.toFixed(1)+','+y.toFixed(1)).join(' '),sw=compact?3.3:4.6;
+  let ps=pathOf(i),c=legColor(i),p='M'+ps.map(([x,y])=>x.toFixed(1)+','+y.toFixed(1)).join(' '),sw=compact?3.3:4.6;
   if(bus(i))sw+=1;
-  if(i===13)sw-=.7;
+  if(flight(i))sw-=.7;
   under+='<path d="'+p+'" stroke="white" stroke-width="'+(sw+2.6)+'" opacity=".91"/>';
   paths+='<path d="'+p+'" stroke="'+c+'" stroke-width="'+sw+'" '+(gray(i)?'stroke-dasharray="6 6"':'')+'/>';
   hits+='<path class="hit" data-leg="'+i+'" d="'+p+'" stroke="transparent" stroke-width="17"/>';
-  if(i===13||((day||leg>=0)&&ps.length>2)){
-   let idx=i===13?40:Math.floor(ps.length*.58),[x,y]=ps[idx], [a,b]=ps[idx+1]||ps[idx],r=Math.atan2(b-y,a-x)*180/Math.PI;
-   if(i===13)paths+='<g transform="translate('+x+' '+y+') rotate('+r+') scale('+(small?.73:.98)+')"><path d="M14 0Q13-2 7-2H2L-6-13H-9L-6-2L-12-1.5L-15-5H-17L-16 0L-17 5H-15L-12 1.5L-6 2L-9 13H-6L2 2H7Q13 2 14 0Z" fill="'+c+'" stroke="white" stroke-width="1.6"/></g>';
+  if(flight(i)||((day||leg>=0)&&ps.length>2&&!visit(i))){
+   let idx=flight(i)?40:Math.floor(ps.length*.58),[x,y]=ps[idx], [a,b]=ps[idx+1]||ps[idx],r=Math.atan2(b-y,a-x)*180/Math.PI;
+   if(flight(i))paths+='<g transform="translate('+x+' '+y+') rotate('+r+') scale('+(small?.73:.98)+')"><path d="M14 0Q13-2 7-2H2L-6-13H-9L-6-2L-12-1.5L-15-5H-17L-16 0L-17 5H-15L-12 1.5L-6 2L-9 13H-6L2 2H7Q13 2 14 0Z" fill="'+c+'" stroke="white" stroke-width="1.6"/></g>';
    else paths+='<path d="M-5 -5L2 0L-5 5" fill="none" stroke="'+c+'" stroke-width="3.4" style="paint-order:stroke" transform="translate('+x+' '+y+') rotate('+r+')" /><path d="M-4 -3.5L1 0L-4 3.5" stroke="white" stroke-width="1.7" transform="translate('+x+' '+y+') rotate('+r+')"/>'
   }
  }
@@ -456,6 +483,7 @@ const stayInfo={
  4:{address:'スーパーホテル仙台・広瀬通り 宮城県仙台市青葉区中央2-9-23',spa:true,
     ramen:['센다이역 앞점','4~6','一蘭 仙台駅前店 宮城県仙台市青葉区中央2-1-16']},
  5:{address:'ラ・ジェント・ステイ函館駅前 北海道函館市若松町12-8',spa:true},
+ 7:{address:'ドーミーイン東室蘭 北海道室蘭市中島町2-30-11',spa:true},
  8:{address:'Alpha Square Minami 5-jo Higashi 北海道札幌市中央区南5条東2-16-4',spa:false,
     ramen:['삿포로 스스키노점','12~15','一蘭 札幌すすきの店 北海道札幌市中央区南3条西5-1-1 ノルベサ']}
 };
@@ -469,7 +497,7 @@ function googleURL(origin,destination){
 function stayDetails(d){
  const info=stayInfo[d];
  if(!info)return '<p class="muted pendingStay">숙소를 정하면 상세 정보가 표시됩니다.</p>';
- const pm=hotels[d][5], paid=pm==='결제 완료';
+ const pm=hotels[d][5], paid=pm==='결제 완료'||pm==='숙박 확정';
  const payment='<div class="paymentLine">'+(paid?badge(pm):'<span class="payPlan">'+ic('cal')+pm+'</span>')+
   (d===5?'<span class="refund">환불 불가</span>':'')+'</div>';
  const spa='<div class="amenity"><span>'+ic('spa')+'온천</span><strong class="'+(info.spa?'':'notNear')+'">'+(info.spa?'있음':'없음')+'</strong></div>';
@@ -493,7 +521,11 @@ function hotelPop(d){
 }
 function legPop(i,pt){
  hidePop();let [d,a,b,c,t,s,n]=legs[i],rail=byRail(i);
- popup(legName(i),dayno(d)+'　·　'+date(d),'<div class="muted">'+t+'</div><div class="pills">'+legTags(i)+'</div>'+costbox(charge(i),rail?'JR 전국패스 적용 시 추가 운임':bus(i)?'투숙객 송영 · 예약 시 무료 여부 확인':i===13?'귀국 항공권':'예산 집계에서 제외')+(rail&&i!==11?badge('열차 후보','maybe'):'')+'<p class="popline"><b>'+s.replace(' / ','<br>')+'</b></p><p class="popline">'+n+'</p>'+(rail?'<p class="popline">JR 패스 미구매 · 열차 미예약</p>':'')+(leg===i?jumpBtn(d):'<button class="act popgo" data-leg="'+i+'">이 구간만 보기 '+ic('right')+'</button>'),pt||disp(route[i][Math.floor(route[i].length/2)]))
+ const v=visit(i);
+ const caption=rail?'JR 전국패스 적용 시 추가 운임':bus(i)?'투숙객 무료 송영':flight(i)?(d===1?'출국 항공권':'귀국 항공권'):v?.caption||'공항 교통비 별도';
+ const url=v&&(b==='game'?googleURL(stayInfo[7].address,v.place):googleURL(v.place));
+ const mapLink=url?'<a class="openStay" href="'+url+'" target="_blank" rel="noopener noreferrer">'+ic('pin')+(b==='game'?'숙소에서 도보 길찾기':'Google 지도에서 보기')+ic('ext')+'</a>':'';
+ popup(legName(i),dayno(d)+'　·　'+date(d),'<div class="muted">'+t+'</div><div class="pills">'+legTags(i)+'</div>'+costbox(charge(i),caption)+'<p class="popline"><b>'+s.replace(' / ','<br>')+'</b></p><p class="popline">'+n+'</p>'+mapLink+(rail?'<p class="popline">JR 패스 미구매 · 열차 미예약</p>':'')+(leg===i?jumpBtn(d):'<button class="act popgo" data-leg="'+i+'">이 구간만 보기 '+ic('right')+'</button>'),pt||disp(route[i][Math.floor(route[i].length/2)]))
 }
 function stopPop(k){
  const items=active().filter(i=>legs[i].slice(1,3).includes(k));
@@ -501,7 +533,7 @@ function stopPop(k){
  popup(label(k),'연결 구간',items.map(i=>legRow(i)).join(''),disp(xy(stops[k])))
 }
 const legRow=i=>'<button class="listleg '+(leg===i?'on':'')+'" data-leg="'+i+'"><span class="flex">'+rule(i)+'<span class="legtext">'+legName(i)+'</span></span><small>'+date(legs[i][0])+'　·　'+charge(i)+'</small></button>';
-const hotelShort={1:'나고야 도큐 호텔',2:'더 투어리스트 호텔 아키하바라',3:'고잔카쿠',4:'슈퍼 호텔 센다이 히로세도리',5:'라젠트 스테이 하코다테 에키마에',7:'무로란 숙소 미결정',8:'알파 스퀘어 미나미 5조 히가시'};
+const hotelShort={1:'나고야 도큐 호텔',2:'더 투어리스트 호텔 아키하바라',3:'고잔카쿠',4:'슈퍼 호텔 센다이 히로세도리',5:'라젠트 스테이 하코다테 에키마에',7:'도미 인 히가시 무로란',8:'알파 스퀘어 미나미 5조 히가시'};
 function routeButton(i,inDay){
  const attr=inDay?'data-detail':'data-leg';
  const price=charge(i);
@@ -516,7 +548,7 @@ function hotelButton(d){
  '<span class="stayLine">'+stayTags(d)+(price?'<span class="routePrice">'+price+'</span>':'')+'</span></button>';
 }
 function overviewRow(d){
- const info=d===3?'송영 예약 필요':d===7?'숙소 미결정':'';
+ const info=d===3?'송영 예약 필요':'';
  return '<button class="navrow overviewDay" data-day="'+d+'" aria-label="'+date(d)+' '+cities[d]+' '+stayStatus[d]+' '+info+'">'+
  '<span class="when">'+date(d)+'</span><span class="city">'+cities[d]+'</span>'+
  (info?'<span class="briefFlag">'+info+'</span>':'')+ic('right','end')+'</button>';
@@ -531,11 +563,12 @@ function drawer(){
  else{
   const d=stayId(day);
   s='<div class="dayheading"><button class="flex back" data-day="0">'+ic('left')+' 전체 여정</button>'+
-   '<div class="daily"><h2>'+cities[day]+(day===7?' <small>가정</small>':'')+'</h2><span>'+date(day)+'</span></div></div>';
+   '<div class="daily"><h2>'+cities[day]+'</h2><span>'+date(day)+'</span></div></div>';
   s+='<section class="routeGroup"><h3>이동</h3>'+(day===6?'<p class="noRoute">도시 간 이동 없음</p>':ids(day).map(i=>routeButton(i,true)).join(''))+'</section>';
   if(hotels[d])s+='<section class="routeGroup"><h3>숙박'+(day===5?' · 2박':'')+'</h3>'+hotelButton(d)+'</section>';
-  if(day===3)s+='<button class="noteAction" data-detail="4">'+ic('cal')+'1/16까지 왕복 송영 예약'+ic('right','end')+'</button>';
-  if(day===9)s+='<button class="noteAction flightTime" data-detail="13">'+ic('time')+'18:20 출발 → 21:40 도착'+ic('right','end')+'</button>';
+  if(day===3)s+='<button class="noteAction" data-detail="'+ids(3).find(bus)+'">'+ic('cal')+'1/16까지 왕복 송영 예약'+ic('right','end')+'</button>';
+  const fi=ids(day).find(flight);
+  if(fi!==undefined)s+='<button class="noteAction flightTime" data-detail="'+fi+'">'+ic('time')+legs[fi][5].replace(' → ',' 출발 → ')+' 도착'+ic('right','end')+'</button>';
  }
  $('list').innerHTML=s;
  if(tab==='leg'&&leg>=0){let el=$('list').querySelector('.chosen');if(el)$('list').scrollTop=el.offsetTop-$('list').offsetTop-80}
@@ -570,7 +603,7 @@ function timeline(){
  return days.map(d=>{
  const k=stayId(d),h=hotels[k];
  return '<section class="time"><div class="split"><button data-day="'+d+'">'+dayno(d)+'　'+date(d)+'</button>'+pass(d)+'</div>'+
- (d===6?'<div class="muted">하코다테 체류</div>':'')+ids(d).map(i=>'<button class="timebtn" data-leg="'+i+'">'+rule(i)+'<span>'+legName(i)+'</span><span class="muted">'+(i===0?'약 11시 도착 예정':i===13?'18:20 → 21:40':bus(i)?'송영 예약 필요':gray(i)?'무로란 가정':legs[i][4])+'</span></button>').join('')+
+ (d===6?'<div class="muted">하코다테 체류</div>':'')+ids(d).map(i=>'<button class="timebtn" data-leg="'+i+'">'+rule(i)+'<span>'+legName(i)+'</span><span class="muted">'+(flight(i)?legs[i][5]:bus(i)?'송영 예약 필요':legs[i][2]==='game'?'밤 · MEGAGET':legs[i][2]==='bridge'?'주변 관광':legs[i][4])+'</span></button>').join('')+
  (h?'<button class="timebtn stay" data-at="'+d+'">'+ic('bed')+'<span>'+h[1]+'</span>'+stayTags(k)+'</button>':'<div class="muted">인천 도착 · 여행 종료</div>')+'</section>'
  }).join('')
 }
@@ -580,13 +613,14 @@ function priceGroup(label,v,c){
 function expense(){
  const lines=[
   ['일본 숙박 4박','나고야 · 도쿄 · 긴잔온천 · 삿포로',per(yen)],
-  ['일본 숙박 3박','센다이 1박 · 하코다테 2박',per(won,'₩')],
+  ['일본 숙박 4박','센다이 · 하코다테 2박 · 무로란',per(won,'₩')],
   ['JR 전국패스 7일권','1/18 – 1/24 · 구매 전',per(passTotal)],
+  ['출국 항공권','인천 → 나고야',per(outboundTotal,'₩')],
   ['귀국 항공권','신치토세 → 인천',per(airTotal,'₩')]
  ];
  return '<section class="fees"><div class="amounts">'+priceGroup('엔화 합계',sumY,'¥')+priceGroup('원화 합계',sumW,'₩')+'</div>'+
- '<h3>인당 예상 비용</h3>'+lines.map(([name,note,price])=>'<div class="sumrow"><span>'+name+'<small>'+note+'</small></span><b class="price">'+price+'</b></div>').join('')+
- '<p class="muted">JR 패스 적용 구간과 무료로 가정한 송영버스는 추가 운임이 없습니다. 1/23 숙박비, 공항과 시내 간 교통비, 환불 수수료는 제외했습니다.</p>'+
+ '<h3>인당 고정 경비</h3>'+lines.map(([name,note,price])=>'<div class="sumrow"><span>'+name+'<small>'+note+'</small></span><b class="price">'+price+'</b></div>').join('')+
+ '<p class="muted">항공권 2편, 숙박 8박, JR 전국패스 기준입니다. 공항·현지 교통비와 관광비, 환불 수수료는 별도입니다.</p>'+
  '<h3>원화 환산</h3><div class="sumrow"><label for="fx">가정 환율</label><label>100엔 = <input id="fx" aria-label="100엔당 원화 환율" type="number" inputmode="decimal" min="0.01" step="0.01" value="825">원</label></div>'+
  '<div id="converted" aria-live="polite"></div><p class="muted">4명이 똑같이 나눈 금액입니다. 합계는 반올림 전 금액으로 계산하고, 표시는 1엔 또는 1원 단위로 반올림했습니다.</p></section>'
 }
@@ -620,8 +654,8 @@ document.addEventListener('click',e=>{
  if('leg' in a){
  let i=+a.leg;
  if($('plot').contains(b)){
- if(leg<0&&(i===3||i===6||i===7||bus(i))){let r=$('map').getBoundingClientRect(),p=[e.clientX-r.left,e.clientY-r.top];
- const opts=active().filter(j=>[3,6,7,4,5].includes(j)&&pathOf(j).some(([x,y],k,ps)=>{if(!k)return false;let [u,v]=ps[k-1],dx=x-u,dy=y-v,t=clamp(((p[0]-u)*dx+(p[1]-v)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(x-dx*(1-t)-p[0],y-dy*(1-t)-p[1])<10}));
+ if(leg<0&&(byRail(i)||bus(i))){let r=$('map').getBoundingClientRect(),p=[e.clientX-r.left,e.clientY-r.top];
+ const opts=active().filter(j=>(byRail(j)||bus(j))&&pathOf(j).some(([x,y],k,ps)=>{if(!k)return false;let [u,v]=ps[k-1],dx=x-u,dy=y-v,t=clamp(((p[0]-u)*dx+(p[1]-v)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(x-dx*(1-t)-p[0],y-dy*(1-t)-p[1])<10}));
  if(opts.length>1)return popup('구간 선택','겹치는 이동 경로',opts.map(legRow).join(''),p)}
  return legPop(i,[e.clientX-$('map').getBoundingClientRect().left,e.clientY-$('map').getBoundingClientRect().top])
  }
