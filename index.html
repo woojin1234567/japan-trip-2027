@@ -194,7 +194,7 @@ main.barClosed{grid-template-rows:minmax(0,1fr) 0}
 }
 @media(max-width:760px){
  .mapFooter{padding-right:0}
- #barToggle{grid-area:3/1;margin:0 6px env(safe-area-inset-bottom,0px) 0}
+ #barToggle{grid-area:2/1}
  main.barClosed{grid-template-rows:minmax(0,1fr) 0 0}
  .barClosed aside{display:none}
  .barClosed #map .legend{bottom:calc(59px + env(safe-area-inset-bottom,0px))}
@@ -202,19 +202,32 @@ main.barClosed{grid-template-rows:minmax(0,1fr) 0}
  .barClosed #pop{max-height:calc(100% - 74px - env(safe-area-inset-bottom,0px))}
 }
 /* 모바일 지도와 일정 패널 */
-#sheetHandle{display:none}
 @media(max-width:760px){
  body{--safe:env(safe-area-inset-bottom,0px);--bar:calc(60px + env(safe-area-inset-top,0px));-webkit-text-size-adjust:100%}
  .top{padding-top:env(safe-area-inset-top,0px)}
  .top .act{height:40px}
  .actions .wallet{width:40px}
  button,a{touch-action:manipulation}
- main{--sheet:38vh;--sheet:38dvh;--footer:calc(58px + var(--safe));grid-template-rows:minmax(0,1fr) min(var(--sheet),max(32%,calc(100% - var(--footer) - 262px))) var(--footer)}
- main.tall{--sheet:60vh;--sheet:60dvh}
+ main{
+  --footer:calc(58px + var(--safe));
+  --sheet:min(41%,max(31%,calc(100% - var(--footer) - 280px)));
+  grid-template-rows:minmax(0,1fr) clamp(96px,var(--sheet-height,var(--sheet)),max(42%,calc(100% - var(--footer) - 238px))) var(--footer)
+ }
  .scene{display:none}
- #sheetHandle{display:flex;align-items:center;justify-content:center;height:28px;width:100%;flex:none;touch-action:none;cursor:ns-resize;user-select:none;outline-offset:-4px}
- #sheetHandle::before{content:"";background:#bccbdb;width:44px;height:5px;border-radius:5px}
- #sheetHandle:active::before,#sheetHandle:focus-visible::before{background:var(--blue)}
+ aside{padding-top:44px;overflow:hidden}
+ main:not(.barClosed) #barToggle{
+  align-self:start;justify-self:center;width:100%;margin:-10px 0 0;gap:5px;
+  border-radius:18px 18px 0 0;background:transparent;color:#345677;
+  cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;
+  -webkit-touch-callout:none;outline-offset:-4px
+ }
+ #barToggle>*{pointer-events:none}
+ #barToggle[aria-expanded="true"] #barLabel{display:block}
+ #barToggle[aria-expanded="true"]::before,#barToggle[aria-expanded="true"]::after{
+  content:"";width:28px;height:3px;border-radius:3px;background:#c5d3e1;margin:0 6px
+ }
+ main:not(.barClosed) #barToggle:active{background:#eff6ff;color:#165dc8}
+ #barToggle .ic{width:17px;height:17px}
  #list{padding:0 10px 12px;overscroll-behavior:contain;scroll-padding-top:46px}
  #list .dayheading{position:sticky;top:0;background:white;z-index:1;padding:0 8px 4px}
  .dayheading .back{min-height:40px}
@@ -271,9 +284,9 @@ main.barClosed{grid-template-rows:minmax(0,1fr) 0}
 @media(min-width:540px) and (max-width:760px) and (max-height:520px){
  main:not(.barClosed){grid-template-columns:min(43%,300px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--footer)}
  main:not(.barClosed) #map{grid-area:1/2}
- aside{grid-area:1/1/3/2;margin:0;border-radius:0;padding-top:6px}
- #sheetHandle{display:none}
- .mapFooter,main:not(.barClosed) #barToggle{grid-area:2/2}
+ aside{grid-area:1/1/3/2;margin:0;border-radius:0}
+ .mapFooter{grid-area:2/2}
+ main:not(.barClosed) #barToggle{grid-area:1/1;margin:0;touch-action:manipulation;cursor:pointer}
  .dateNav button{min-width:44px}
  .dateNav #currentDate{min-width:70px}
  #list .overviewDay{gap:6px}
@@ -320,7 +333,6 @@ main.barClosed{grid-template-rows:minmax(0,1fr) 0}
 <path d="M0 157q125 14 219-2 95-9 161-7v28H0" fill="#bfdcf0"/><path d="M0 158Q46 153 94 165Q249 143 380 161V176H0Z" fill="#eaf6ff"/><path d="M0 166Q103 178 268 165l112-13v24H0Z" fill="#fff"/>
 </svg>
 <div class="title"><div class="flex">나고야 <span data-i="arrow"></span> 삿포로</div><small>8박 9일</small></div></div>
-<button id="sheetHandle" type="button" aria-controls="list" aria-label="일정 목록 크게 보기" aria-pressed="false"></button>
 <div id="list" role="region" aria-label="날짜별 일정"></div></aside>
 <section id="map" aria-label="일본 종단 여행 지도">
 <svg id="plot" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="일본과 인천 이동 경로. 드래그하여 지도를 이동할 수 있습니다.">
@@ -476,10 +488,18 @@ function syncBar(){
  $('barLabel').textContent=barClosed?name+' 열기':'접기';
  barSpace=barClosed?(mobile?44:40)+(parseFloat(window.getComputedStyle?.(button).marginBottom)||10):0;
 }
-$('barToggle').onclick=()=>{
+// 패널 위쪽의 접기 버튼 전체를 손잡이로 사용한다.
+const handle=$('barToggle'),trip=$('trip');
+let swipe=null,ignoreClick=false;
+function toggleBar(){
  barClosed=!barClosed;
  syncBar();
  resizeMap();
+}
+handle.onclick=e=>{
+ // 드래그 직후 브라우저가 생성하는 클릭으로 다시 접히지 않도록 한다.
+ if(ignoreClick&&e?.detail){ignoreClick=false;return}
+ toggleBar();
 };
 function resizeMap(){
  const oldScale=scale,manual=scale!==zoomBase,oldX=cx,oldY=cy;
@@ -487,36 +507,41 @@ function resizeMap(){
  if(manual){cx=oldX;cy=oldY;scale=oldScale;renderMap()}
  if(!$('pop').hidden)placePopup();
 }
-const handle=$('sheetHandle');
-let tall=false,swipe=null;
-function sizeSheet(expand){
- tall=expand;
- $('trip').classList.toggle('tall',tall);
- handle.setAttribute('aria-pressed',String(tall));
- handle.setAttribute('aria-label',tall?'일정 목록 줄이기':'일정 목록 크게 보기');
- resizeMap();
-}
 handle.onpointerdown=e=>{
- if(!e.isPrimary||e.button!==0)return;
+ if(!e.isPrimary||e.button!==0||swipe)return;
+ ignoreClick=false;
+ if(barClosed||window.innerWidth>760||window.getComputedStyle(handle).touchAction!=='none')return;
+ const height=$('dateBar').getBoundingClientRect().top-$('map').getBoundingClientRect().bottom;
+ swipe={id:e.pointerId,y:e.clientY,height,previous:trip.style.getPropertyValue('--sheet-height'),moved:false};
  handle.setPointerCapture(e.pointerId);
- swipe={id:e.pointerId,y:e.clientY};
 };
 handle.onpointermove=e=>{
  if(e.pointerId!==swipe?.id)return;
- const offset=clamp((e.clientY-swipe.y)*.32,-12,12);
- handle.style.transform='translateY('+offset+'px)';
+ const delta=swipe.y-e.clientY;
+ if(!swipe.moved&&Math.abs(delta)<6)return;
+ swipe.moved=true;
+ // 이동 중에는 그리드만 조절하고 지도 핀은 손을 뗄 때 한 번 재배치한다.
+ trip.style.setProperty('--sheet-height',Math.max(0,swipe.height+delta)+'px');
 };
-handle.onpointercancel=()=>{swipe=null;handle.style.transform=''};
-handle.onpointerup=e=>{
+function endSwipe(e,cancelled){
  if(e.pointerId!==swipe?.id)return;
- const dy=e.clientY-swipe.y;
- handle.onpointercancel();
- if(dy>85||(!tall&&dy>24))$('barToggle').onclick();
- else if(Math.abs(dy)>24)sizeSheet(dy<0);
- else sizeSheet(!tall);
-};
-handle.onclick=e=>{if(e.detail===0)sizeSheet(!tall)};
-
+ if(!cancelled)handle.onpointermove(e);
+ const state=swipe;
+ swipe=null;
+ if(!state.moved)return;
+ ignoreClick=true;
+ const close=!cancelled&&state.height+state.y-e.clientY<=112;
+ if(cancelled||close){
+  trip.style.setProperty('--sheet-height',state.previous);
+ }else{
+  const height=$('dateBar').getBoundingClientRect().top-$('map').getBoundingClientRect().bottom;
+  trip.style.setProperty('--sheet-height',100*Math.max(144,height)/trip.clientHeight+'%');
+ }
+ if(close)toggleBar();
+ else resizeMap();
+}
+handle.onpointerup=e=>endSwipe(e,false);
+handle.onpointercancel=handle.onlostpointercapture=e=>endSwipe(e,true);
 const disp=([x,y])=>[(x-cx)*scale+W/2,(y-cy)*scale+H/2];
 const active=()=>leg<0?ids(day):[leg];
 const nightIds=()=>leg>=0?[1,2,3,4,5,7,8].filter(d=>legs[leg].slice(1,3).includes(hotels[d][0])):day?day===9?[]:[stayId(day)]:[1,2,3,4,5,7,8];
@@ -890,6 +915,7 @@ function drop(e){tracking.delete(e.pointerId);if(tracking.size)basePoint=mid()}
 window.addEventListener('pointerup',drop);window.addEventListener('pointercancel',drop);
 let lastWidth=window.innerWidth;
 window.addEventListener('resize',()=>{
+ if(swipe)endSwipe({pointerId:swipe.id},true);
  if((lastWidth<=760)!==(window.innerWidth<=760))hidePop();
  lastWidth=window.innerWidth;
  syncBar();resizeMap()
